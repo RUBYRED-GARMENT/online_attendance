@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUBYRED – HR Admin</title>
+<style>
+:root{--bg:#080507;--bg2:#12070B;--card:#1A0A10;--red:#8F0D2E;--acc:#FF174F;--bd:#3D1422;--tx:#fff;--tx2:#A99AA0;--ok:#2ecc71;--wn:#ffc107}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(circle at 15% 0,#2a0612 0,var(--bg) 45%);color:var(--tx);min-height:100vh}
+.wrap{max-width:1250px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brand{font-weight:800;letter-spacing:3px;font-size:22px}.brand span{color:var(--acc)}.brand small{font-size:12px;color:var(--tx2);letter-spacing:1px;margin-inline-start:8px}
+.card{background:rgba(26,10,16,.75);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+select,input{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;font-size:14px;width:100%}
+select{width:auto}input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+label{display:block;color:var(--tx2);font-size:12px;margin:8px 0 3px}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 15px;font-size:14px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--red),var(--acc));transition:.2s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(255,23,79,.35)}
+button:disabled{opacity:.4;cursor:not-allowed}.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx2)}.sm{padding:5px 10px;font-size:12px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}nav button{background:transparent;border:1px solid var(--bd);color:var(--tx2)}nav button.on{background:linear-gradient(135deg,var(--red),var(--acc));color:#fff;border-color:transparent}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}.kpi small{color:var(--tx2);font-size:12px}.kpi b{display:block;font-size:28px;margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:120px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:700px}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:start;white-space:nowrap}th{color:var(--tx2);cursor:pointer;user-select:none}
+.tag{padding:2px 8px;border-radius:20px;font-size:12px;border:1px solid var(--bd)}
+.Present,.Active,.SUCCESS,.Approved,.Registered{color:var(--ok)}.Late,.Pending{color:var(--wn)}.Absent,.MissingCheckout,.Inactive,.Expired,.Rejected{color:var(--acc)}
+.msg{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13px;display:none}.msg.err{display:block;background:rgba(255,23,79,.12);border:1px solid var(--acc)}.msg.ok{display:block;background:rgba(46,204,113,.12);border:1px solid var(--ok)}
+.code{font-size:44px;font-weight:800;letter-spacing:10px;color:var(--acc);margin:6px 0}
+.bar{display:flex;align-items:flex-end;gap:5px;height:140px;margin-top:8px}.bar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--tx2)}
+.bar i{display:block;width:100%;background:linear-gradient(var(--acc),var(--red));border-radius:4px 4px 0 0;min-height:2px}
+.hb{margin:8px 0;font-size:13px}.hb div{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;margin-top:3px}.hb i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--acc))}
+.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;color:var(--tx2);font-size:13px}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:18px;width:min(420px,92vw)}dialog::backdrop{background:rgba(0,0,0,.7)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px;margin-top:10px}.cal div{padding:8px 0;border-radius:8px;background:var(--bg2)}
+.cal .h{background:linear-gradient(135deg,var(--red),var(--acc))}.cal .w{color:var(--tx2);opacity:.55}.cal .t{color:var(--tx2);font-size:11px;background:none}
+.hide{display:none!important}h2{font-size:16px;margin-bottom:8px}.login{max-width:380px;margin:8vh auto}.login button{width:100%;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">RUBY<span>RED</span><small data-i="admin"></small></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <select id="lang"><option value="en">English</option><option value="ar">العربية</option><option value="tr">Türkçe</option></select>
+    <button class="ghost hide" id="pwBtn" data-i="changePw"></button>
+    <button class="ghost hide" id="logoutBtn" data-i="logout"></button>
+  </div>
+</header>
+
+<section id="loginView" class="card login">
+  <h2 data-i="login"></h2>
+  <label data-i="username"></label><input id="u" autocomplete="username">
+  <label data-i="password"></label><input id="p" type="password" autocomplete="current-password">
+  <button id="loginBtn" data-i="login"></button><div id="loginMsg" class="msg"></div>
+</section>
+
+<main id="app" class="hide">
+<div style="margin-bottom:12px"><button id="xBtn" data-i="exportBtn" style="padding:12px 22px;font-size:15px"></button></div>
+<nav id="nav">
+  <button data-v="vDash" class="on" data-i="dashboard"></button>
+  <button data-v="vAtt" data-i="attendance"></button>
+  <button data-v="vEmp" data-i="employees"></button>
+  <button data-v="vLog" data-i="verifyLog"></button>
+  <button data-v="vHol" data-i="holidays"></button>
+  <button data-v="vDev" data-i="devices"></button>
+  <button data-v="vAud" data-i="audit"></button>
+</nav>
+
+<!-- DASHBOARD -->
+<section id="vDash">
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+    <div class="card"><h2 data-i="deptChart"></h2><div id="deptChart"></div></div>
+  </div>
+  <div class="card"><h2 data-i="trendChart"></h2><div class="bar" id="trendChart"></div></div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="vAtt" class="hide card">
+  <div class="row">
+    <div><label data-i="month"></label><input type="month" id="aMonth"></div>
+    <div><label data-i="from"></label><input type="date" id="aFrom"></div>
+    <div><label data-i="to"></label><input type="date" id="aTo"></div>
+    <div><label data-i="department"></label><select id="aDept" style="width:100%"></select></div>
+    <div><label data-i="status"></label><select id="aStatus" style="width:100%"></select></div>
+    <div><label data-i="search"></label><input id="aSearch"></div>
+    <button id="aBtn" data-i="apply"></button> <button id="aFix" class="ghost" data-i="manualFix"></button>
+  </div>
+  <div id="aSum" class="kpis" style="margin:12px 0 0"></div>
+  <div class="tw" style="margin-top:12px"><table><thead id="aHead"></thead><tbody id="aBody"></tbody></table></div>
+  <div class="pg"><button class="ghost sm" id="aPrev">‹</button><span id="aPg"></span><button class="ghost sm" id="aNext">›</button></div>
+  <div id="aMsg" class="msg"></div>
+</section>
+
+<!-- EMPLOYEES -->
+<section id="vEmp" class="hide card">
+  <div class="row"><div><label data-i="search"></label><input id="eSearch"></div><button id="eAdd" data-i="addEmp"></button> <button id="eImp" class="ghost" data-i="importEmp"></button></div>
+  <div class="tw" style="margin-top:12px"><table><thead id="eHead"></thead><tbody id="eBody"></tbody></table></div>
+  <div id="eMsg" class="msg"></div>
+</section>
+
+<!-- HOLIDAYS -->
+<section id="vHol" class="hide">
+  <div class="two">
+    <div class="card">
+      <div class="row"><h2 data-i="holidays" style="flex:1;margin:0"></h2><button id="hAdd" data-i="addHoliday"></button></div>
+      <div class="tw" style="margin-top:10px"><table style="min-width:340px"><thead id="hHead"></thead><tbody id="hBody"></tbody></table></div>
+      <div id="hMsg" class="msg"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center"><button class="ghost sm" id="calPrev">‹</button><h2 id="calTitle" style="flex:2;text-align:center;margin:0"></h2><button class="ghost sm" id="calNext">›</button></div>
+      <div class="cal" id="cal"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEVICES -->
+<section id="vDev" class="hide card">
+  <div class="row" style="align-items:center"><h2 data-i="devices" style="flex:1;margin:0"></h2><button id="dvAll" data-i="approveAll"></button></div>
+  <div class="tw"><table><thead id="dvHead"></thead><tbody id="dvBody"></tbody></table></div>
+  <div id="dvMsg" class="msg"></div>
+</section>
+
+<!-- AUDIT LOG -->
+<section id="vAud" class="hide card">
+  <h2 data-i="audit"></h2>
+  <div class="tw"><table><thead id="auHead"></thead><tbody id="auBody"></tbody></table></div>
+  <div id="auMsg" class="msg"></div>
+</section>
+
+<!-- VERIFICATION LOG -->
+<section id="vLog" class="hide card">
+  <div class="row"><div><label data-i="date"></label><input type="date" id="lDate"></div><button id="lBtn" data-i="apply"></button></div>
+  <div class="tw" style="margin-top:12px"><table><thead id="lHead"></thead><tbody id="lBody"></tbody></table></div>
+  <div id="lMsg" class="msg"></div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dTitle"></h2>
+  <label data-i="empCode"></label><input id="dCode">
+  <label data-i="name"></label><input id="dName">
+  <label data-i="department"></label><input id="dDept">
+  <label data-i="job"></label><input id="dJob">
+  <div id="dMsg" class="msg"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="ghost" id="dCancel" data-i="cancel"></button><button id="dSave" data-i="save"></button></div>
+</dialog>
+<dialog id="dlgH">
+  <h2 id="hTitle"></h2>
+  <label data-i="date"></label><input type="date" id="hDate">
+  <label data-i="holName"></label><input id="hName">
+  <div id="hdMsg" class="msg"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="ghost" id="hCancel" data-i="cancel"></button><button id="hSave" data-i="save"></button></div>
+</dialog>
+<dialog id="dlgP">
+  <h2 data-i="changePw"></h2>
+  <label data-i="oldPw"></label><input id="pOld" type="password" autocomplete="current-password">
+  <label data-i="newPw"></label><input id="pNew" type="password" autocomplete="new-password">
+  <label data-i="confirmPw"></label><input id="pNew2" type="password" autocomplete="new-password">
+  <div id="pMsg" class="msg"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="ghost" id="pCancel" data-i="cancel"></button><button id="pSave" data-i="save"></button></div>
+</dialog>
+<dialog id="dlgX" style="width:min(520px,94vw)">
+  <h2 data-i="exportBtn"></h2>
+  <label data-i="expDate"></label>
+  <select id="xMode" style="width:100%"><option value="months" data-i="optMonths"></option><option value="range" data-i="optRange"></option><option value="date" data-i="optDate"></option></select>
+  <div id="xMonths"><div class="row"><div><input type="month" id="xMonth"></div><button class="ghost" id="xAddMonth" data-i="addMonth"></button></div><div id="xChips" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div id="xRange" class="hide row"><div><label data-i="from"></label><input type="date" id="xFrom"></div><div><label data-i="to"></label><input type="date" id="xTo"></div></div>
+  <div id="xDate" class="hide"><label data-i="date"></label><input type="date" id="xOne"></div>
+  <label data-i="employees"></label>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="xAllE" checked style="width:auto"><span data-i="allEmp"></span></label>
+  <select id="xEmps" multiple size="6" disabled style="width:100%"></select>
+  <label data-i="department"></label>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="xAllD" checked style="width:auto"><span data-i="allDept"></span></label>
+  <select id="xDepts" multiple size="4" disabled style="width:100%"></select>
+  <div id="xMsg" class="msg"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="ghost" id="xCancel" data-i="cancel"></button><button id="xGo" data-i="exportGo"></button></div>
+</dialog>
+<dialog id="dlgC">
+  <h2 data-i="manualFix"></h2>
+  <label data-i="empCode"></label><input id="cCode" list="empList" autocomplete="off"><datalist id="empList"></datalist>
+  <label data-i="date"></label><input type="date" id="cDate">
+  <label data-i="checkInL"></label><input type="time" step="1" id="cIn">
+  <label data-i="checkOutL"></label><input type="time" step="1" id="cOut">
+  <label data-i="reason"></label><input id="cReason" maxlength="200">
+  <div id="cMsg" class="msg"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="ghost" id="cCancel" data-i="cancel"></button><button id="cSave" data-i="save"></button></div>
+</dialog>
+</div>
+
+<script>
+/* ===== CONFIG ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyzsQGoBB5VbXUCYOonyBvUeCMlo55jreyyu8h9-TqjWUdap_Y7UaoN0tXC_9xIDqOe/exec';
+
+/* ===== Centralized translations ===== */
+const I18N = {
+en:{admin:'HR Admin',done:'Done.',approveAll:'Accept all',confirmApproveAll:'Approve ALL pending device requests?',approveDone:'Approved',skipped:'Skipped',changePw:'Change my password',oldPw:'Current password',newPw:'New password (8+ characters)',confirmPw:'Repeat new password',pwChanged:'Password changed.',confirmResetPw:'Clear this employee’s password? They will create a new one using Create account.',exportBtn:'Export Attendance to Excel',exportGo:'Export',expDate:'Date selection',optMonths:'Month(s)',optRange:'Custom date range',optDate:'Specific date',addMonth:'Add month',allEmp:'All employees',allDept:'All departments',exporting:'Preparing Excel file…',exportDone:'Excel file downloaded',manualFix:'Manual Correction',checkInL:'Check-in time',checkOutL:'Check-out time (optional)',reason:'Reason (required)',audit:'Audit Log',auditCols:['Time','Action','Employee','Old value','New value','Modified by','Reason'],importEmp:'Import from source sheet',importDone:'Import finished',devices:'Device Requests',resetDevice:'Reset Device',confirmResetDev:'Reset this employee’s registered device? They will need a new approval.',approve:'Approve',reject:'Reject',devCols:['Code','Name','Requested','Status','Decided by','Device','Actions'],holidays:'Public Holidays',addHoliday:'Add Holiday',editHoliday:'Edit Holiday',holName:'Holiday Name',del:'Delete',confirmDel:'Delete this holiday?',holCols:['Date','Name','Actions'],sum:['Present days','Absent days','Late days','Missing check-out','Total hours'],login:'Login',logout:'Logout',username:'Username',password:'Password',dashboard:'Dashboard',attendance:'Attendance',employees:'Employees',verifyLog:'Verification Log',
+codeCard:'Daily Attendance Code',genNew:'Generate New Code',regen:'Regenerate Code',deptChart:'Department Attendance (today)',trendChart:'Daily Attendance Trend (last 14 days)',
+month:'Month',from:'From',to:'To',department:'Department',status:'Status',search:'Search',apply:'Apply',date:'Date',all:'All',addEmp:'Add Employee',empCode:'Employee Code',name:'Employee Name',job:'Job Title',
+save:'Save',cancel:'Cancel',edit:'Edit',activate:'Activate',deactivate:'Deactivate',reset:'Reset Password',editEmp:'Edit Employee',newPass:'New password (min 6 characters)',
+kpi:['Total Employees','Present Today','Absent Today','Late Today','Checked Out','Missing Check-out'],
+genDate:'Generated',by:'By',notWorking:'Today is a weekly/public holiday – no code is generated.',noCode:'No code has been generated for today yet.',confirmRegen:'Regenerate the code? The current code stops working immediately.',codeOk:'Code updated.',
+attCols:['Code','Name','Department','Job Title','Date','Day','Check-in','Check-out','Hours','Late (min)','Early (min)','Status'],
+empCols:['Code','Name','Department','Job Title','Status','Device','Actions'],
+logCols:['Code','Name','Date','Time','Type','Result'],
+days:['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'],page:'Page',noData:'No records',present:'present',of:'of',late:'Late',
+st:{Pending:'Pending',Approved:'Approved',Rejected:'Rejected',Registered:'Registered',Present:'Present',Late:'Late',Absent:'Absent',MissingCheckout:'Missing check-out',Active:'Active',Inactive:'Inactive',Expired:'Expired',Unregistered:'Unregistered'},
+res:{MOBILE_BLOCKED:'Mobile blocked',DEVICE_NOT_REGISTERED:'No registered device',DEVICE_MISMATCH:'Wrong device',SUCCESS:'Success',WRONG_CODE:'Wrong code',LOCKED:'Locked',NO_CODE_TODAY:'No code today',NOT_WORKING_DAY:'Not a working day',DUPLICATE_CHECKIN:'Duplicate check-in',DUPLICATE_CHECKOUT:'Duplicate check-out',NO_CHECKIN:'No check-in'},
+e:{DEVICE_IN_USE:'This device is already registered to another employee.',PASSWORD_MISMATCH:'The two passwords do not match.',WRONG_PASSWORD:'Current password is wrong.',WEAK_ADMIN_PW:'New password must be at least 8 characters.',FORBIDDEN:'Your role is read-only.',REASON_REQUIRED:'A reason is required.',INVALID_TIME:'Invalid time (check-out must be after check-in).',INVALID_DATE:'Invalid date.',EXPORT_EMPTY:'Nothing selected / no matching employees.',NO_SOURCE:'Source sheet not configured (see instructions).',HOLIDAY_EXISTS:'A holiday already exists on this date.',MISSING:'Please fill in all fields.',INVALID_CREDENTIALS:'Invalid username or password.',TOO_MANY_ATTEMPTS:'Too many attempts. Try later.',UNAUTHORIZED:'Session expired. Please log in again.',NOT_WORKING_DAY:'Not a working day.',INVALID_RANGE:'Invalid date range (max 93 days).',INVALID_INPUT:'Invalid code or name.',CODE_EXISTS:'Employee code already exists.',WEAK_PASSWORD:'Password must be at least 6 characters.',NOT_FOUND:'Employee not found.',NETWORK:'Connection error.',SERVER_ERROR:'Server error.'}},
+ar:{admin:'إدارة الموارد البشرية',done:'تم.',approveAll:'قبول الكل',confirmApproveAll:'الموافقة على كل طلبات الأجهزة المعلقة؟',approveDone:'تمت الموافقة',skipped:'تم تخطي',changePw:'تغيير كلمة مروري',oldPw:'كلمة المرور الحالية',newPw:'كلمة المرور الجديدة (8 أحرف على الأقل)',confirmPw:'أعد كتابة كلمة المرور الجديدة',pwChanged:'تم تغيير كلمة المرور.',confirmResetPw:'مسح كلمة مرور هذا الموظف؟ سينشئ كلمة جديدة من صفحة إنشاء حساب.',exportBtn:'تصدير الحضور إلى Excel',exportGo:'تصدير',expDate:'اختيار التاريخ',optMonths:'شهر أو أكثر',optRange:'نطاق تاريخ مخصص',optDate:'تاريخ محدد',addMonth:'إضافة شهر',allEmp:'كل الموظفين',allDept:'كل الأقسام',exporting:'جاري تجهيز ملف Excel…',exportDone:'تم تنزيل ملف Excel',manualFix:'تصحيح يدوي',checkInL:'وقت الحضور',checkOutL:'وقت الانصراف (اختياري)',reason:'السبب (إلزامي)',audit:'سجل التدقيق',auditCols:['الوقت','الإجراء','الموظف','القيمة القديمة','القيمة الجديدة','عدّل بواسطة','السبب'],importEmp:'استيراد من الشيت المصدر',importDone:'اكتمل الاستيراد',devices:'طلبات الأجهزة',resetDevice:'إعادة تعيين الجهاز',confirmResetDev:'إعادة تعيين جهاز الموظف المسجل؟ سيحتاج لموافقة جديدة.',approve:'موافقة',reject:'رفض',devCols:['الكود','الاسم','تاريخ الطلب','الحالة','بواسطة','الجهاز','إجراءات'],holidays:'الإجازات الرسمية',addHoliday:'إضافة إجازة',editHoliday:'تعديل إجازة',holName:'اسم الإجازة',del:'حذف',confirmDel:'حذف هذه الإجازة؟',holCols:['التاريخ','الاسم','إجراءات'],sum:['أيام الحضور','أيام الغياب','أيام التأخير','بدون انصراف','إجمالي الساعات'],login:'تسجيل الدخول',logout:'تسجيل الخروج',username:'اسم المستخدم',password:'كلمة المرور',dashboard:'لوحة التحكم',attendance:'الحضور',employees:'الموظفون',verifyLog:'سجل التحقق',
+codeCard:'كود الحضور اليومي',genNew:'إنشاء كود جديد',regen:'إعادة إنشاء الكود',deptChart:'الحضور حسب القسم (اليوم)',trendChart:'اتجاه الحضور اليومي (آخر 14 يوم)',
+month:'الشهر',from:'من',to:'إلى',department:'القسم',status:'الحالة',search:'بحث',apply:'تطبيق',date:'التاريخ',all:'الكل',addEmp:'إضافة موظف',empCode:'كود الموظف',name:'اسم الموظف',job:'المسمى الوظيفي',
+save:'حفظ',cancel:'إلغاء',edit:'تعديل',activate:'تفعيل',deactivate:'تعطيل',reset:'إعادة تعيين كلمة المرور',editEmp:'تعديل موظف',newPass:'كلمة مرور جديدة (6 أحرف على الأقل)',
+kpi:['إجمالي الموظفين','الحاضرون اليوم','الغائبون اليوم','المتأخرون اليوم','سجلوا انصراف','بدون انصراف'],
+genDate:'تاريخ الإنشاء',by:'بواسطة',notWorking:'اليوم إجازة أسبوعية/رسمية – لا يتم إنشاء كود.',noCode:'لم يتم إنشاء كود لليوم بعد.',confirmRegen:'إعادة إنشاء الكود؟ سيتوقف الكود الحالي فوراً.',codeOk:'تم تحديث الكود.',
+attCols:['الكود','الاسم','القسم','المسمى','التاريخ','اليوم','الحضور','الانصراف','الساعات','التأخير (د)','انصراف مبكر (د)','الحالة'],
+empCols:['الكود','الاسم','القسم','المسمى','الحالة','الجهاز','إجراءات'],
+logCols:['الكود','الاسم','التاريخ','الوقت','النوع','النتيجة'],
+days:['','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'],page:'صفحة',noData:'لا توجد سجلات',present:'حاضر',of:'من',late:'متأخر',
+st:{Pending:'قيد الانتظار',Approved:'تمت الموافقة',Rejected:'مرفوض',Registered:'مسجل',Present:'حاضر',Late:'متأخر',Absent:'غائب',MissingCheckout:'بدون انصراف',Active:'نشط',Inactive:'معطل',Expired:'منتهي',Unregistered:'غير مسجل'},
+res:{MOBILE_BLOCKED:'محظور (هاتف)',DEVICE_NOT_REGISTERED:'لا يوجد جهاز مسجل',DEVICE_MISMATCH:'جهاز مختلف',SUCCESS:'نجاح',WRONG_CODE:'كود خاطئ',LOCKED:'محظور مؤقتاً',NO_CODE_TODAY:'لا يوجد كود اليوم',NOT_WORKING_DAY:'ليس يوم عمل',DUPLICATE_CHECKIN:'حضور مكرر',DUPLICATE_CHECKOUT:'انصراف مكرر',NO_CHECKIN:'بدون حضور'},
+e:{DEVICE_IN_USE:'هذا الجهاز مسجل بالفعل لموظف آخر.',PASSWORD_MISMATCH:'كلمتا المرور غير متطابقتين.',WRONG_PASSWORD:'كلمة المرور الحالية خاطئة.',WEAK_ADMIN_PW:'كلمة المرور الجديدة 8 أحرف على الأقل.',FORBIDDEN:'صلاحيتك للقراءة فقط.',REASON_REQUIRED:'السبب مطلوب.',INVALID_TIME:'وقت غير صحيح (الانصراف بعد الحضور).',INVALID_DATE:'تاريخ غير صحيح.',EXPORT_EMPTY:'لم يتم اختيار شيء / لا يوجد موظفون مطابقون.',NO_SOURCE:'الشيت المصدر غير مُعد (راجع التعليمات).',HOLIDAY_EXISTS:'توجد إجازة بالفعل في هذا التاريخ.',MISSING:'يرجى ملء جميع الحقول.',INVALID_CREDENTIALS:'اسم المستخدم أو كلمة المرور غير صحيحة.',TOO_MANY_ATTEMPTS:'محاولات كثيرة. حاول لاحقاً.',UNAUTHORIZED:'انتهت الجلسة. سجل الدخول مرة أخرى.',NOT_WORKING_DAY:'ليس يوم عمل.',INVALID_RANGE:'نطاق تاريخ غير صحيح (حد أقصى 93 يوماً).',INVALID_INPUT:'كود أو اسم غير صحيح.',CODE_EXISTS:'كود الموظف موجود بالفعل.',WEAK_PASSWORD:'كلمة المرور 6 أحرف على الأقل.',NOT_FOUND:'الموظف غير موجود.',NETWORK:'خطأ في الاتصال.',SERVER_ERROR:'خطأ في الخادم.'}},
+tr:{admin:'İK Yönetimi',done:'Tamam.',approveAll:'Tümünü kabul et',confirmApproveAll:'Bekleyen TÜM cihaz talepleri onaylansın mı?',approveDone:'Onaylanan',skipped:'Atlanan',changePw:'Şifremi değiştir',oldPw:'Mevcut şifre',newPw:'Yeni şifre (en az 8 karakter)',confirmPw:'Yeni şifreyi tekrarla',pwChanged:'Şifre değiştirildi.',confirmResetPw:'Bu personelin şifresi silinsin mi? “Hesap oluştur” ile yeni şifre belirleyecek.',exportBtn:'Devamı Excel’e Aktar',exportGo:'Aktar',expDate:'Tarih seçimi',optMonths:'Ay(lar)',optRange:'Özel tarih aralığı',optDate:'Belirli tarih',addMonth:'Ay ekle',allEmp:'Tüm personel',allDept:'Tüm departmanlar',exporting:'Excel dosyası hazırlanıyor…',exportDone:'Excel dosyası indirildi',manualFix:'Manuel Düzeltme',checkInL:'Giriş saati',checkOutL:'Çıkış saati (isteğe bağlı)',reason:'Neden (zorunlu)',audit:'Denetim Kaydı',auditCols:['Zaman','İşlem','Personel','Eski değer','Yeni değer','Değiştiren','Neden'],importEmp:'Kaynak sayfadan içe aktar',importDone:'İçe aktarma bitti',devices:'Cihaz Talepleri',resetDevice:'Cihazı Sıfırla',confirmResetDev:'Personelin kayıtlı cihazı sıfırlansın mı? Yeni onay gerekecek.',approve:'Onayla',reject:'Reddet',devCols:['Kod','Ad','Talep Tarihi','Durum','Karar Veren','Cihaz','İşlemler'],holidays:'Resmi Tatiller',addHoliday:'Tatil Ekle',editHoliday:'Tatili Düzenle',holName:'Tatil Adı',del:'Sil',confirmDel:'Bu tatil silinsin mi?',holCols:['Tarih','Ad','İşlemler'],sum:['Gelinen gün','Gelmeyen gün','Geç kalınan gün','Çıkışsız','Toplam saat'],login:'Giriş',logout:'Çıkış',username:'Kullanıcı Adı',password:'Şifre',dashboard:'Panel',attendance:'Devam',employees:'Personel',verifyLog:'Doğrulama Kaydı',
+codeCard:'Günlük Devam Kodu',genNew:'Yeni Kod Oluştur',regen:'Kodu Yenile',deptChart:'Departman Devamı (bugün)',trendChart:'Günlük Devam Eğilimi (son 14 gün)',
+month:'Ay',from:'Başlangıç',to:'Bitiş',department:'Departman',status:'Durum',search:'Ara',apply:'Uygula',date:'Tarih',all:'Tümü',addEmp:'Personel Ekle',empCode:'Personel Kodu',name:'Personel Adı',job:'Unvan',
+save:'Kaydet',cancel:'İptal',edit:'Düzenle',activate:'Etkinleştir',deactivate:'Devre Dışı',reset:'Şifre Sıfırla',editEmp:'Personeli Düzenle',newPass:'Yeni şifre (en az 6 karakter)',
+kpi:['Toplam Personel','Bugün Gelen','Bugün Gelmeyen','Bugün Geç Kalan','Çıkış Yapan','Çıkışsız'],
+genDate:'Oluşturulma',by:'Oluşturan',notWorking:'Bugün hafta sonu/resmi tatil – kod oluşturulmaz.',noCode:'Bugün için henüz kod oluşturulmadı.',confirmRegen:'Kod yenilensin mi? Mevcut kod hemen geçersiz olur.',codeOk:'Kod güncellendi.',
+attCols:['Kod','Ad','Departman','Unvan','Tarih','Gün','Giriş','Çıkış','Saat','Gecikme (dk)','Erken (dk)','Durum'],
+empCols:['Kod','Ad','Departman','Unvan','Durum','Cihaz','İşlemler'],
+logCols:['Kod','Ad','Tarih','Saat','Tür','Sonuç'],
+days:['','Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],page:'Sayfa',noData:'Kayıt yok',present:'geldi',of:'/',late:'Geç',
+st:{Pending:'Beklemede',Approved:'Onaylandı',Rejected:'Reddedildi',Registered:'Kayıtlı',Present:'Geldi',Late:'Geç',Absent:'Gelmedi',MissingCheckout:'Çıkış yok',Active:'Aktif',Inactive:'Pasif',Expired:'Süresi doldu',Unregistered:'Kayıtsız'},
+res:{MOBILE_BLOCKED:'Mobil engellendi',DEVICE_NOT_REGISTERED:'Kayıtlı cihaz yok',DEVICE_MISMATCH:'Farklı cihaz',SUCCESS:'Başarılı',WRONG_CODE:'Hatalı kod',LOCKED:'Kilitli',NO_CODE_TODAY:'Bugün kod yok',NOT_WORKING_DAY:'İş günü değil',DUPLICATE_CHECKIN:'Tekrarlı giriş',DUPLICATE_CHECKOUT:'Tekrarlı çıkış',NO_CHECKIN:'Giriş yok'},
+e:{DEVICE_IN_USE:'Bu cihaz zaten başka bir personele kayıtlı.',PASSWORD_MISMATCH:'İki şifre eşleşmiyor.',WRONG_PASSWORD:'Mevcut şifre yanlış.',WEAK_ADMIN_PW:'Yeni şifre en az 8 karakter olmalı.',FORBIDDEN:'Rolünüz salt okunur.',REASON_REQUIRED:'Neden zorunlu.',INVALID_TIME:'Geçersiz saat (çıkış girişten sonra olmalı).',INVALID_DATE:'Geçersiz tarih.',EXPORT_EMPTY:'Seçim yok / eşleşen personel yok.',NO_SOURCE:'Kaynak sayfa ayarlanmadı (talimatlara bakın).',HOLIDAY_EXISTS:'Bu tarihte zaten bir tatil var.',MISSING:'Lütfen tüm alanları doldurun.',INVALID_CREDENTIALS:'Kullanıcı adı veya şifre hatalı.',TOO_MANY_ATTEMPTS:'Çok fazla deneme. Sonra deneyin.',UNAUTHORIZED:'Oturum doldu. Tekrar giriş yapın.',NOT_WORKING_DAY:'İş günü değil.',INVALID_RANGE:'Geçersiz tarih aralığı (en fazla 93 gün).',INVALID_INPUT:'Geçersiz kod veya ad.',CODE_EXISTS:'Personel kodu zaten var.',WEAK_PASSWORD:'Şifre en az 6 karakter olmalı.',NOT_FOUND:'Personel bulunamadı.',NETWORK:'Bağlantı hatası.',SERVER_ERROR:'Sunucu hatası.'}}
+};
+
+/* ===== Helpers ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang = localStorage.getItem('rr_admin_lang') || 'en';
+let token = sessionStorage.getItem('rr_admin_token') || '';
+const T = () => I18N[lang];
+const errText = c => T().e[c] || T().e.SERVER_ERROR;
+function msg(el, cls, txt){ el.className = 'msg ' + cls; el.textContent = txt; }
+function clr(el){ el.className = 'msg'; el.textContent = ''; }
+async function api(body){
+  try{ const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({...body, token})}); const j = await r.json();
+    if(j.error === 'UNAUTHORIZED' && token){ out(true); } return j; }
+  catch(e){ return {ok:false, error:'NETWORK'}; }
+}
+function out(expired){ sessionStorage.clear(); token=''; $('app').classList.add('hide'); $('logoutBtn').classList.add('hide'); $('pwBtn').classList.add('hide'); $('loginView').classList.remove('hide'); if(expired) msg($('loginMsg'),'err',T().e.UNAUTHORIZED); }
+
+/* ===== State ===== */
+let kpiData = null, attRows = [], empRows = [], attView = [];
+const att = {sort:'date', dir:-1, page:0, size:20};
+
+/* ===== Language ===== */
+function applyLang(){
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; $('lang').value = lang;
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = T()[el.dataset.i]);
+  $('aHead').innerHTML = '<tr>' + T().attCols.map((c,i)=>`<th data-k="${ATT_KEYS[i]}">${c}</th>`).join('') + '<th></th></tr>';
+  $('eHead').innerHTML = '<tr>' + T().empCols.map(c=>`<th>${c}</th>`).join('') + '</tr>';
+  $('lHead').innerHTML = '<tr>' + T().logCols.map(c=>`<th>${c}</th>`).join('') + '</tr>';
+  document.querySelectorAll('#aHead th').forEach(th => th.onclick = () => { if(!th.dataset.k) return; att.dir = att.sort===th.dataset.k ? -att.dir : 1; att.sort = th.dataset.k; renderAtt(); });
+  $('hHead').innerHTML = '<tr>' + T().holCols.map(c=>`<th>${c}</th>`).join('') + '</tr>'; $('dvHead').innerHTML = '<tr>' + T().devCols.map(c=>`<th>${c}</th>`).join('') + '</tr>'; $('auHead').innerHTML = '<tr>' + T().auditCols.map(c=>`<th>${c}</th>`).join('') + '</tr>'; fillStatus(); if(token){ renderKpis(); renderCharts(); renderAtt(); renderEmp(); renderHol(); renderDev(); }
+}
+const ATT_KEYS = ['code','name','department','jobTitle','date','dow','checkIn','checkOut','hours','lateMin','earlyMin','status'];
+function fillStatus(){ const cur=$('aStatus').value; $('aStatus').innerHTML = `<option value="">${T().all}</option>` + ['Present','Late','Absent','MissingCheckout'].map(s=>`<option value="${s}">${T().st[s]}</option>`).join(''); $('aStatus').value = cur; }
+$('lang').onchange = e => { lang = e.target.value; localStorage.setItem('rr_admin_lang', lang); applyLang(); };
+
+/* ===== Auth & nav ===== */
+$('loginBtn').onclick = async () => {
+  clr($('loginMsg'));
+  if(!$('u').value || !$('p').value) return msg($('loginMsg'),'err',T().e.MISSING);
+  const r = await api({action:'adminLogin', username:$('u').value, password:$('p').value});
+  if(!r.ok) return msg($('loginMsg'),'err',errText(r.error));
+  token = r.token; sessionStorage.setItem('rr_admin_token', token); $('p').value=''; enter();
+};
+$('logoutBtn').onclick = async () => { await api({action:'logout'}); out(false); location.reload(); };
+$('nav').onclick = e => { const b = e.target.closest('button'); if(!b) return; show(b.dataset.v); };
+function show(v){
+  ['vDash','vAtt','vEmp','vLog','vHol','vDev','vAud'].forEach(x => $(x).classList.toggle('hide', x!==v));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v===v));
+  if(v==='vEmp') loadEmp(); if(v==='vLog') loadLog(); if(v==='vHol') loadHol(); if(v==='vDev') loadDev(); if(v==='vAud') loadAud(); if(v==='vDash') loadDash();
+}
+function enter(){ $('loginView').classList.add('hide'); $('app').classList.remove('hide'); $('logoutBtn').classList.remove('hide'); $('pwBtn').classList.remove('hide'); applyLang(); initAtt(); show('vDash'); }
+
+/* ===== Dashboard ===== */
+async function loadDash(){
+  const k = await api({action:'adminKpis'});
+  if(k.ok){ kpiData = k; renderKpis(); renderCharts(); }
+}
+function renderKpis(){
+  if(!kpiData) return; const k = kpiData.kpi, v = [k.total,k.present,k.absent,k.late,k.checkedOut,k.missingCheckout];
+  $('kpis').innerHTML = v.map((n,i)=>`<div class="kpi"><small>${T().kpi[i]}</small><b>${n}</b></div>`).join('');
+}
+function renderCharts(){
+  if(!kpiData) return;
+  const mx = Math.max(1, ...kpiData.trend.map(t=>t.present));
+  $('trendChart').innerHTML = kpiData.trend.map(t=>`<div title="${esc(t.date)}: ${t.present} / ${T().late} ${t.late}"><span>${t.present}</span><i style="height:${t.present/mx*100}%"></i><span>${esc(t.date.slice(8))}</span></div>`).join('');
+  $('deptChart').innerHTML = kpiData.dept.map(d=>`<div class="hb">${esc(d.dept)} — ${d.present} ${T().of} ${d.total}<div><i style="width:${d.total?d.present/d.total*100:0}%"></i></div></div>`).join('') || T().noData;
+}
+/* ===== Attendance ===== */
+function initAtt(){
+  const d = new Date(), m = d.toISOString().slice(0,7); $('aMonth').value = m; $('lDate').value = d.toISOString().slice(0,10);
+}
+function aRange(){
+  if($('aFrom').value && $('aTo').value) return {from:$('aFrom').value, to:$('aTo').value};
+  const m = $('aMonth').value, [y,mo] = m.split('-').map(Number), last = new Date(Date.UTC(y,mo,0)).getUTCDate();
+  return {from:`${m}-01`, to:`${m}-${String(last).padStart(2,'0')}`};
+}
+async function loadAtt(){
+  clr($('aMsg'));
+  const r = await api({action:'adminAttendance', ...aRange()});
+  if(!r.ok) return msg($('aMsg'),'err',errText(r.error));
+  attRows = r.rows; att.page = 0;
+  const depts = [...new Set(attRows.map(x=>x.department).filter(Boolean))].sort();
+  const cur = $('aDept').value; $('aDept').innerHTML = `<option value="">${T().all}</option>` + depts.map(d=>`<option>${esc(d)}</option>`).join(''); $('aDept').value = cur;
+  renderAtt();
+}
+function renderAtt(){
+  const q = $('aSearch').value.trim().toLowerCase(), dep = $('aDept').value, st = $('aStatus').value;
+  let rows = attRows.filter(r => (!dep||r.department===dep) && (!st||r.status===st) && (!q || (r.code+' '+r.name).toLowerCase().includes(q)));
+  rows.sort((a,b)=>{ const x=a[att.sort], y=b[att.sort]; return (x>y?1:x<y?-1:0)*att.dir; });
+  const sm = [rows.filter(r=>r.status!=='Absent').length, rows.filter(r=>r.status==='Absent').length, rows.filter(r=>r.lateMin>0).length, rows.filter(r=>r.status==='MissingCheckout').length, Math.round(rows.reduce((t,r)=>t+r.hours,0)*10)/10];
+  $('aSum').innerHTML = sm.map((n,i)=>`<div class="kpi"><small>${T().sum[i]}</small><b style="font-size:22px">${n}</b></div>`).join('');
+  const pages = Math.max(1, Math.ceil(rows.length/att.size)); att.page = Math.min(att.page, pages-1);
+  const view = rows.slice(att.page*att.size, (att.page+1)*att.size);
+  attView = view; $('aBody').innerHTML = view.length ? view.map((r,i)=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.department)}</td><td>${esc(r.jobTitle)}</td><td>${esc(r.date)}</td><td>${T().days[r.dow]||''}</td><td>${esc(r.checkIn||'–')}</td><td>${esc(r.checkOut||'–')}</td><td>${r.hours}</td><td>${r.lateMin}</td><td>${r.earlyMin}</td><td><span class="tag ${esc(r.status)}">${T().st[r.status]||esc(r.status)}</span></td><td><button class="ghost sm" data-e="${i}">${T().edit}</button></td></tr>`).join('')
+    : `<tr><td colspan="13" style="text-align:center;color:var(--tx2)">${T().noData}</td></tr>`;
+  $('aPg').textContent = `${T().page} ${att.page+1} / ${pages} (${rows.length})`;
+  $('aPrev').disabled = att.page===0; $('aNext').disabled = att.page>=pages-1;
+}
+$('aBtn').onclick = loadAtt;
+$('aMonth').onchange = () => { $('aFrom').value = $('aTo').value = ''; loadAtt(); };
+['aSearch','aDept','aStatus'].forEach(id => $(id).oninput = () => { att.page = 0; renderAtt(); });
+$('aPrev').onclick = () => { att.page--; renderAtt(); }; $('aNext').onclick = () => { att.page++; renderAtt(); };
+document.querySelector('[data-v="vAtt"]').addEventListener('click', () => { if(!attRows.length) loadAtt(); });
+
+/* ===== Employees ===== */
+async function loadEmp(){ clr($('eMsg')); const r = await api({action:'adminEmployees'}); if(!r.ok) return msg($('eMsg'),'err',errText(r.error)); empRows = r.rows; renderEmp(); }
+function renderEmp(){
+  const q = $('eSearch').value.trim().toLowerCase();
+  const rows = empRows.filter(r => !q || (r.code+' '+r.name+' '+r.department).toLowerCase().includes(q));
+  $('eBody').innerHTML = rows.length ? rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.department)}</td><td>${esc(r.jobTitle)}</td>
+    <td><span class="tag ${esc(r.status)}">${T().st[r.status]||esc(r.status)}</span></td><td>${T().st[r.device]||esc(r.device)}</td>
+    <td><button class="ghost sm" data-a="edit" data-c="${esc(r.code)}">${T().edit}</button> <button class="ghost sm" data-a="toggle" data-c="${esc(r.code)}">${r.status==='Active'?T().deactivate:T().activate}</button> <button class="ghost sm" data-a="reset" data-c="${esc(r.code)}">${T().reset}</button> <button class="ghost sm" data-a="rdev" data-c="${esc(r.code)}">${T().resetDevice}</button></td></tr>`).join('')
+    : `<tr><td colspan="7" style="text-align:center;color:var(--tx2)">${T().noData}</td></tr>`;
+}
+$('eSearch').oninput = renderEmp;
+$('eBody').onclick = async e => {
+  const b = e.target.closest('button'); if(!b) return; const emp = empRows.find(x => x.code === b.dataset.c); if(!emp) return;
+  if(b.dataset.a==='edit') openDlg(emp);
+  if(b.dataset.a==='toggle'){ const r = await api({action:'adminSaveEmployee', mode:'edit', code:emp.code, name:emp.name, department:emp.department, jobTitle:emp.jobTitle, status: emp.status==='Active'?'Inactive':'Active'}); r.ok ? loadEmp() : msg($('eMsg'),'err',errText(r.error)); }
+  if(b.dataset.a==='rdev'){ if(!confirm(T().confirmResetDev)) return; const r = await api({action:'adminDeviceAction', op:'reset', code:emp.code}); r.ok ? loadEmp() : msg($('eMsg'),'err',errText(r.error)); }
+  if(b.dataset.a==='reset'){ if(!confirm(T().confirmResetPw)) return; const r = await api({action:'adminResetPassword', code:emp.code}); r.ok ? msg($('eMsg'),'ok',T().done) : msg($('eMsg'),'err',errText(r.error)); }
+};
+let dlgMode = 'add';
+function openDlg(emp){
+  dlgMode = emp ? 'edit' : 'add'; clr($('dMsg'));
+  $('dTitle').textContent = emp ? T().editEmp : T().addEmp;
+  $('dCode').value = emp?.code || ''; $('dCode').disabled = !!emp; $('dName').value = emp?.name || ''; $('dDept').value = emp?.department || ''; $('dJob').value = emp?.jobTitle || '';
+  $('dlg').showModal();
+}
+$('eAdd').onclick = () => openDlg(null);
+$('dCancel').onclick = () => $('dlg').close();
+$('dSave').onclick = async () => {
+  clr($('dMsg'));
+  const cur = empRows.find(x => x.code === $('dCode').value);
+  const r = await api({action:'adminSaveEmployee', mode:dlgMode, code:$('dCode').value, name:$('dName').value, department:$('dDept').value, jobTitle:$('dJob').value, status: cur?.status || 'Active'});
+  if(!r.ok) return msg($('dMsg'),'err',errText(r.error));
+  $('dlg').close(); loadEmp();
+};
+
+/* ===== Holidays ===== */
+let holRows = [], calY, calM, holOld = '';
+const pad2 = n => String(n).padStart(2,'0');
+async function loadHol(){ clr($('hMsg')); const r = await api({action:'adminHolidays'}); if(!r.ok) return msg($('hMsg'),'err',errText(r.error)); holRows = r.rows; renderHol(); }
+function renderHol(){
+  $('hBody').innerHTML = holRows.length ? holRows.map(h=>`<tr><td>${esc(h.date)}</td><td>${esc(h.name)}</td><td><button class="ghost sm" data-a="edit" data-d="${esc(h.date)}">${T().edit}</button> <button class="ghost sm" data-a="del" data-d="${esc(h.date)}">${T().del}</button></td></tr>`).join('')
+    : `<tr><td colspan="3" style="text-align:center;color:var(--tx2)">${T().noData}</td></tr>`;
+  renderCal();
+}
+function renderCal(){
+  if(calY===undefined){ const n = new Date(); calY = n.getFullYear(); calM = n.getMonth(); }
+  $('calTitle').textContent = new Date(Date.UTC(calY,calM,1)).toLocaleDateString(lang,{month:'long',year:'numeric',timeZone:'UTC'});
+  let html = '';
+  for(let i=0;i<7;i++) html += `<div class="t">${new Date(Date.UTC(2023,0,1+i)).toLocaleDateString(lang,{weekday:'short',timeZone:'UTC'})}</div>`;
+  const first = new Date(Date.UTC(calY,calM,1)).getUTCDay(), days = new Date(Date.UTC(calY,calM+1,0)).getUTCDate();
+  for(let i=0;i<first;i++) html += '<div style="background:none"></div>';
+  for(let d=1; d<=days; d++){
+    const ds = `${calY}-${pad2(calM+1)}-${pad2(d)}`, h = holRows.find(x=>x.date===ds), dow = (first+d-1)%7;
+    html += `<div class="${h?'h':(dow===5||dow===6)?'w':''}" title="${h?esc(h.name):''}">${d}</div>`;
+  }
+  $('cal').innerHTML = html;
+}
+$('calPrev').onclick = () => { calM--; if(calM<0){calM=11;calY--;} renderCal(); };
+$('calNext').onclick = () => { calM++; if(calM>11){calM=0;calY++;} renderCal(); };
+function openHol(h){ holOld = h ? h.date : ''; clr($('hdMsg')); $('hTitle').textContent = h ? T().editHoliday : T().addHoliday; $('hDate').value = h?.date || ''; $('hName').value = h?.name || ''; $('dlgH').showModal(); }
+$('hAdd').onclick = () => openHol(null);
+$('hCancel').onclick = () => $('dlgH').close();
+$('hSave').onclick = async () => {
+  clr($('hdMsg'));
+  const r = await api({action:'adminSaveHoliday', oldDate:holOld, date:$('hDate').value, name:$('hName').value});
+  if(!r.ok) return msg($('hdMsg'),'err',errText(r.error));
+  $('dlgH').close(); loadHol(); attRows = [];
+};
+$('hBody').onclick = async e => {
+  const b = e.target.closest('button'); if(!b) return; const h = holRows.find(x=>x.date===b.dataset.d); if(!h) return;
+  if(b.dataset.a==='edit') return openHol(h);
+  if(!confirm(T().confirmDel)) return;
+  const r = await api({action:'adminDeleteHoliday', date:h.date}); r.ok ? (loadHol(), attRows = []) : msg($('hMsg'),'err',errText(r.error));
+};
+
+/* ===== Devices ===== */
+let devRows = [];
+async function loadDev(){ clr($('dvMsg')); const r = await api({action:'adminDevices'}); if(!r.ok) return msg($('dvMsg'),'err',errText(r.error)); devRows = r.rows; renderDev(); }
+function renderDev(){
+  $('dvBody').innerHTML = devRows.length ? devRows.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.requestDate)}</td><td><span class="tag ${esc(x.status)}">${T().st[x.status]||esc(x.status)}</span></td><td>${esc(x.approvedBy)}</td><td>${esc(x.label)}</td>
+    <td>${x.status==='Pending' ? `<button class="sm" data-a="approve" data-r="${x.row}" data-c="${esc(x.code)}">${T().approve}</button> <button class="ghost sm" data-a="reject" data-r="${x.row}" data-c="${esc(x.code)}">${T().reject}</button>` : ''}</td></tr>`).join('')
+    : `<tr><td colspan="7" style="text-align:center;color:var(--tx2)">${T().noData}</td></tr>`;
+}
+$('dvBody').onclick = async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const r = await api({action:'adminDeviceAction', op:b.dataset.a, code:b.dataset.c, row:Number(b.dataset.r)});
+  r.ok ? loadDev() : msg($('dvMsg'),'err',errText(r.error));
+};
+
+$('dvAll').onclick = async () => {
+  if(!confirm(T().confirmApproveAll)) return;
+  const r = await api({action:'adminDeviceAction', op:'approveAll'});
+  if(!r.ok) return msg($('dvMsg'),'err',errText(r.error));
+  msg($('dvMsg'),'ok',`${T().approveDone}: ${r.approved} · ${T().skipped}: ${r.skipped}`); loadDev();
+};
+$('pwBtn').onclick = () => { clr($('pMsg')); $('pOld').value = $('pNew').value = $('pNew2').value = ''; $('dlgP').showModal(); };
+$('pCancel').onclick = () => $('dlgP').close();
+$('pSave').onclick = async () => {
+  clr($('pMsg'));
+  if($('pNew').value !== $('pNew2').value) return msg($('pMsg'),'err',T().e.PASSWORD_MISMATCH);
+  const r = await api({action:'adminChangePassword', oldPassword:$('pOld').value, newPassword:$('pNew').value});
+  if(!r.ok) return msg($('pMsg'),'err',errText(r.error));
+  msg($('pMsg'),'ok',T().pwChanged); setTimeout(()=>$('dlgP').close(),1200);
+};
+
+/* ===== Manual correction ===== */
+async function ensureEmps(){ if(!empRows.length){ const r = await api({action:'adminEmployees'}); if(r.ok) empRows = r.rows; } }
+async function openFix(r){
+  await ensureEmps(); clr($('cMsg'));
+  $('empList').innerHTML = empRows.map(e=>`<option value="${esc(e.code)}">${esc(e.name)}</option>`).join('');
+  $('cCode').value = r?.code || ''; $('cDate').value = r?.date || ''; $('cIn').value = r?.checkIn || ''; $('cOut').value = r?.checkOut || ''; $('cReason').value = '';
+  $('dlgC').showModal();
+}
+$('aFix').onclick = () => openFix(null);
+$('aBody').onclick = e => { const b = e.target.closest('button[data-e]'); if(b) openFix(attView[Number(b.dataset.e)]); };
+$('cCancel').onclick = () => $('dlgC').close();
+$('cSave').onclick = async () => {
+  clr($('cMsg'));
+  const r = await api({action:'adminCorrection', code:$('cCode').value, date:$('cDate').value, checkIn:$('cIn').value, checkOut:$('cOut').value, reason:$('cReason').value});
+  if(!r.ok) return msg($('cMsg'),'err',errText(r.error));
+  $('dlgC').close(); loadAtt();
+};
+
+/* ===== Audit log ===== */
+async function loadAud(){
+  clr($('auMsg')); const r = await api({action:'adminAudit'}); if(!r.ok) return msg($('auMsg'),'err',errText(r.error));
+  $('auBody').innerHTML = r.rows.length ? r.rows.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.action)}</td><td>${esc(x.code)}</td><td>${esc(x.oldValue)}</td><td>${esc(x.newValue)}</td><td>${esc(x.by)}</td><td>${esc(x.reason)}</td></tr>`).join('')
+    : `<tr><td colspan="7" style="text-align:center;color:var(--tx2)">${T().noData}</td></tr>`;
+}
+
+/* ===== Import employees ===== */
+$('eImp').onclick = async () => {
+  clr($('eMsg')); const r = await api({action:'adminImport'});
+  if(!r.ok) return msg($('eMsg'),'err',errText(r.error));
+  msg($('eMsg'),'ok',`${T().importDone}: +${r.added} / ~${r.updated}${r.pending?' / '+r.pending+' …':''}`); loadEmp();
+};
+
+/* ===== Excel export ===== */
+let xMonths = [];
+function xChips(){ $('xChips').innerHTML = xMonths.map(m=>`<button class="ghost sm" data-m="${esc(m)}">${esc(m)} ✕</button>`).join(''); }
+function xMode(){ const m = $('xMode').value; $('xMonths').classList.toggle('hide', m!=='months'); $('xRange').classList.toggle('hide', m!=='range'); $('xDate').classList.toggle('hide', m!=='date'); }
+$('xMode').onchange = xMode;
+$('xAddMonth').onclick = () => { const v = $('xMonth').value; if(v && !xMonths.includes(v)){ xMonths.push(v); xMonths.sort(); xChips(); } };
+$('xChips').onclick = e => { const b = e.target.closest('button'); if(b){ xMonths = xMonths.filter(m=>m!==b.dataset.m); xChips(); } };
+$('xAllE').onchange = () => $('xEmps').disabled = $('xAllE').checked;
+$('xAllD').onchange = () => $('xDepts').disabled = $('xAllD').checked;
+$('xCancel').onclick = () => $('dlgX').close();
+$('xBtn').onclick = async () => {
+  await ensureEmps(); clr($('xMsg'));
+  $('xEmps').innerHTML = empRows.map(e=>`<option value="${esc(e.code)}">${esc(e.code)} – ${esc(e.name)}</option>`).join('');
+  $('xDepts').innerHTML = [...new Set(empRows.map(e=>e.department).filter(Boolean))].sort().map(d=>`<option>${esc(d)}</option>`).join('');
+  if(!xMonths.length){ xMonths = [new Date().toISOString().slice(0,7)]; xChips(); }
+  xMode(); $('dlgX').showModal();
+};
+$('xGo').onclick = async () => {
+  clr($('xMsg'));
+  const sel = id => [...$(id).selectedOptions].map(o=>o.value);
+  const body = {action:'adminExport', mode:$('xMode').value, months:xMonths, from:$('xFrom').value, to:$('xTo').value, date:$('xOne').value, lang,
+    codes: $('xAllE').checked ? [] : sel('xEmps'), departments: $('xAllD').checked ? [] : sel('xDepts')};
+  if(!$('xAllE').checked && !body.codes.length) return msg($('xMsg'),'err',T().e.EXPORT_EMPTY);
+  if(!$('xAllD').checked && !body.departments.length) return msg($('xMsg'),'err',T().e.EXPORT_EMPTY);
+  $('xGo').disabled = true; msg($('xMsg'),'ok',T().exporting);
+  const r = await api(body); $('xGo').disabled = false;
+  if(!r.ok) return msg($('xMsg'),'err',errText(r.error));
+  const bin = atob(r.base64), bytes = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a = document.createElement('a'); a.href = url; a.download = r.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  msg($('xMsg'),'ok',`${T().exportDone} (${r.employees} / ${r.rows})`);
+};
+
+/* ===== Verification log ===== */
+async function loadLog(){
+  clr($('lMsg')); const r = await api({action:'adminVerifyLog', date:$('lDate').value});
+  if(!r.ok) return msg($('lMsg'),'err',errText(r.error));
+  $('lBody').innerHTML = r.rows.length ? r.rows.map(x=>`<tr><td>${esc(x.employeeCode)}</td><td>${esc(x.employeeName)}</td><td>${esc(x.date)}</td><td>${esc(x.time)}</td><td>${esc(x.type)}</td><td><span class="tag ${x.result==='SUCCESS'?'SUCCESS':'Absent'}">${T().res[x.result]||esc(x.result)}</span></td></tr>`).join('')
+    : `<tr><td colspan="6" style="text-align:center;color:var(--tx2)">${T().noData}</td></tr>`;
+}
+$('lBtn').onclick = loadLog;
+
+/* ===== Init ===== */
+applyLang();
+if(token) enter();
+</script>
+</body>
+</html>
