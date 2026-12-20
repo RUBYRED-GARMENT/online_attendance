@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUBYRED – Employee Portal</title>
+<style>
+:root{--bg:#080507;--bg2:#12070B;--card:#1A0A10;--red:#8F0D2E;--acc:#FF174F;--bd:#3D1422;--tx:#fff;--tx2:#A99AA0;--ok:#2ecc71}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(circle at 20% 0,#2a0612 0,var(--bg) 45%);color:var(--tx);min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.brand{font-weight:800;letter-spacing:3px;font-size:22px}.brand span{color:var(--acc)}
+.card{background:rgba(26,10,16,.75);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+select,input{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:15px;width:100%}
+select{width:auto}input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+label{display:block;color:var(--tx2);font-size:13px;margin:10px 0 4px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--red),var(--acc));transition:.2s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,23,79,.35)}
+button:disabled{opacity:.4;cursor:not-allowed}.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx2)}
+.login{max-width:380px;margin:8vh auto}.login button{width:100%;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kv small{display:block;color:var(--tx2);font-size:12px}.kv b{font-size:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.actions button{padding:16px;font-size:17px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+.msg.err{display:block;background:rgba(255,23,79,.12);border:1px solid var(--acc)}
+.msg.ok{display:block;background:rgba(46,204,113,.12);border:1px solid var(--ok)}
+.msg.warn{display:block;background:rgba(255,193,7,.1);border:1px solid #ffc107}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:130px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:start;white-space:nowrap}th{color:var(--tx2);font-weight:600}
+.tag{padding:2px 8px;border-radius:20px;font-size:12px;border:1px solid var(--bd)}
+.Present{color:var(--ok)}.Late{color:#ffc107}.Absent,.MissingCheckout{color:var(--acc)}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:18px;width:min(420px,92vw)}dialog::backdrop{background:rgba(0,0,0,.7)}
+.hide{display:none!important}h2{font-size:17px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">RUBY<span>RED</span></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option><option value="tr">Türkçe</option></select>
+    <button class="ghost hide" id="logoutBtn" data-i="logout"></button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<section id="loginView" class="card login">
+  <h2 data-i="login"></h2>
+  <label data-i="empCode"></label><input id="u" autocomplete="username">
+  <label data-i="password"></label><input id="p" type="password" autocomplete="current-password">
+  <button id="loginBtn" data-i="login"></button>
+  <button class="ghost" id="toReg" data-i="createAccount"></button>
+  <div id="loginMsg" class="msg"></div>
+</section>
+
+<!-- CREATE ACCOUNT -->
+<section id="regView" class="card login hide">
+  <h2 data-i="createAccount"></h2>
+  <div id="regStep1">
+    <label data-i="empCode"></label><input id="rId" autocomplete="off">
+    <button id="rNext" data-i="continue"></button>
+  </div>
+  <div id="regStep2" class="hide">
+    <div class="kv"><small data-i="empCode"></small><b id="rCode"></b></div>
+    <div class="kv" style="margin-top:6px"><small data-i="name"></small><b id="rName"></b></div>
+    <label data-i="newPassword"></label><input id="rPw" type="password" autocomplete="new-password">
+    <label data-i="confirmPassword"></label><input id="rPw2" type="password" autocomplete="new-password">
+    <button id="rCreate" data-i="createBtn"></button>
+  </div>
+  <button class="ghost" id="toLogin" data-i="backToLogin"></button>
+  <div id="regMsg" class="msg"></div>
+</section>
+
+<dialog id="dlgReg">
+  <h2 data-i="confirmTitle"></h2>
+  <p style="color:var(--tx2);font-size:14px;margin-bottom:10px" data-i="confirmText"></p>
+  <div class="grid" style="grid-template-columns:1fr">
+    <div class="kv"><small data-i="empCode"></small><b id="cfCode"></b></div>
+    <div class="kv"><small data-i="name"></small><b id="cfName"></b></div>
+    <div class="kv"><small data-i="dept"></small><b id="cfDept"></b></div>
+    <div class="kv"><small data-i="job"></small><b id="cfJob"></b></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="ghost" id="cfNo" data-i="cancel"></button><button id="cfYes" data-i="confirm"></button></div>
+</dialog>
+
+<!-- PORTAL -->
+<main id="portal" class="hide">
+  <section class="card">
+    <div class="grid">
+      <div class="kv"><small data-i="empCode"></small><b id="iCode"></b></div>
+      <div class="kv"><small data-i="name"></small><b id="iName"></b></div>
+      <div class="kv"><small data-i="dept"></small><b id="iDept"></b></div>
+      <div class="kv"><small data-i="job"></small><b id="iJob"></b></div>
+      <div class="kv"><small data-i="today"></small><b id="iDate"></b></div>
+      <div class="kv"><small data-i="curStatus"></small><b id="iStatus"></b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i="attendance"></h2>
+    <div id="mobileNote" class="msg warn" data-i="mobileNote"></div>
+    <div id="devMsg" class="msg"></div>
+    <button id="devBtn" class="ghost hide" data-i="reqDevice" style="margin-top:8px"></button>
+    <div class="actions">
+      <button id="inBtn" data-i="checkIn"></button>
+      <button id="outBtn" data-i="checkOut"></button>
+    </div>
+    <div id="attMsg" class="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i="history"></h2>
+    <div class="row">
+      <div><label data-i="month"></label><input type="month" id="fMonth"></div>
+      <div><label data-i="from"></label><input type="date" id="fFrom"></div>
+      <div><label data-i="to"></label><input type="date" id="fTo"></div>
+      <button id="fBtn" data-i="filter"></button>
+    </div>
+    <div class="grid" style="margin:16px 0">
+      <div class="kv"><small data-i="sPresent"></small><b id="sP">0</b></div>
+      <div class="kv"><small data-i="sAbsent"></small><b id="sA">0</b></div>
+      <div class="kv"><small data-i="sLate"></small><b id="sL">0</b></div>
+      <div class="kv"><small data-i="sHours"></small><b id="sH">0</b></div>
+    </div>
+    <div class="tw"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+    <div id="hMsg" class="msg"></div>
+  </section>
+</main>
+</div>
+
+<script>
+/* ===== CONFIG: paste your deployed Apps Script Web App URL ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyzsQGoBB5VbXUCYOonyBvUeCMlo55jreyyu8h9-TqjWUdap_Y7UaoN0tXC_9xIDqOe/exec';
+
+/* ===== Centralized translations ===== */
+const I18N = {
+en:{login:'Login',logout:'Logout',empCode:'Employee Code',password:'Password',name:'Employee Name',dept:'Department',job:'Job Title',today:'Today',curStatus:'Current Status',
+attendance:'Attendance',createAccount:'Create account',backToLogin:'Back to login',continue:'Continue',confirmTitle:'Is this you?',confirmText:'Check that these details belong to you.',confirm:'Confirm',cancel:'Cancel',newPassword:'Password (at least 6 characters)',confirmPassword:'Repeat password',createBtn:'Create account',regDone:'Account created. You can log in now.',reqDevice:'Request registration of this device',devOk:'This is your registered device.',devPending:'Your device request is waiting for HR approval.',devNone:'No device is registered for your account. Request registration from your office desktop or laptop.',devOther:'This is not your registered device. You can request a device change; HR must approve it.',officeCode:'Daily Office Code',checkIn:'Check In',checkOut:'Check Out',history:'Attendance History',month:'Month',from:'From',to:'To',filter:'Filter',
+sPresent:'Present Days',sAbsent:'Absent Days',sLate:'Late Days',sHours:'Total Working Hours',
+cols:['Date','Day','Check-in','Check-out','Hours','Late (min)','Early (min)','Status'],
+days:['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+st:{Present:'Present',Late:'Late',Absent:'Absent',MissingCheckout:'Missing check-out',NotCheckedIn:'Not checked in'},
+mobileNote:'Mobile devices can view history only. Check-in and check-out require your registered desktop or laptop.',
+okIn:'Check-in recorded at',okOut:'Check-out recorded at',noData:'No records',loading:'Loading…',
+e:{ID_NOT_FOUND:'This employee code was not found. Check it or contact HR.',ALREADY_HAS_ACCOUNT:'An account already exists for this code. Log in, or ask HR to reset it.',PASSWORD_MISMATCH:'The two passwords do not match.',WEAK_PASSWORD:'Password must be 6+ characters and different from your code.',REG_EXPIRED:'Confirmation expired. Please start again.',NO_PASSWORD_YET:'No account yet. Use “Create account” first.',DEVICE_TAKEN:'This device is already registered to another employee.',DEVICE_NOT_REGISTERED:'No registered device. Request device registration first.',DEVICE_MISMATCH:'This is not your registered device.',INVALID_DEVICE:'Invalid device.',ALREADY_REGISTERED:'This device is already registered.',MISSING_FIELDS:'Please fill in all fields.',INVALID_CREDENTIALS:'Invalid employee code or password.',TOO_MANY_ATTEMPTS:'Too many attempts. Try again later.',ACCOUNT_DISABLED:'Your account is deactivated. Contact HR.',SESSION_EXPIRED:'Session expired. Please log in again.',NOT_WORKING_DAY:'Today is not a working day.',CODE_LOCKED:'Too many wrong codes. Try again in 15 minutes.',NO_CODE_TODAY:'No office code has been issued today. Contact HR.',WRONG_CODE:'Incorrect office code.',ALREADY_CHECKED_IN:'You have already checked in today.',ALREADY_CHECKED_OUT:'You have already checked out today.',CHECKIN_REQUIRED:'You must check in first.',BUSY_TRY_AGAIN:'System busy, try again.',INVALID_RANGE:'Invalid date range.',INVALID_CODE_FORMAT:'Enter the 6-digit office code.',MOBILE_BLOCKED:'Attendance cannot be registered from a mobile device.',NETWORK:'Connection error. Please try again.',SERVER_ERROR:'Server error. Please try again.'}},
+ar:{login:'تسجيل الدخول',logout:'تسجيل الخروج',empCode:'كود الموظف',password:'كلمة المرور',name:'اسم الموظف',dept:'القسم',job:'المسمى الوظيفي',today:'اليوم',curStatus:'الحالة الحالية',
+attendance:'الحضور والانصراف',createAccount:'إنشاء حساب',backToLogin:'العودة لتسجيل الدخول',continue:'متابعة',confirmTitle:'هل هذه بياناتك؟',confirmText:'تأكد أن هذه البيانات تخصك.',confirm:'تأكيد',cancel:'إلغاء',newPassword:'كلمة المرور (6 أحرف على الأقل)',confirmPassword:'أعد كتابة كلمة المرور',createBtn:'إنشاء الحساب',regDone:'تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.',reqDevice:'طلب تسجيل هذا الجهاز',devOk:'هذا هو جهازك المسجل.',devPending:'طلب الجهاز في انتظار موافقة الموارد البشرية.',devNone:'لا يوجد جهاز مسجل لحسابك. اطلب التسجيل من الكمبيوتر أو اللابتوب في المكتب.',devOther:'هذا ليس جهازك المسجل. يمكنك طلب تغيير الجهاز وتحتاج لموافقة الموارد البشرية.',officeCode:'كود المكتب اليومي',checkIn:'تسجيل حضور',checkOut:'تسجيل انصراف',history:'سجل الحضور',month:'الشهر',from:'من',to:'إلى',filter:'تصفية',
+sPresent:'أيام الحضور',sAbsent:'أيام الغياب',sLate:'أيام التأخير',sHours:'إجمالي ساعات العمل',
+cols:['التاريخ','اليوم','الحضور','الانصراف','الساعات','التأخير (دقيقة)','انصراف مبكر (دقيقة)','الحالة'],
+days:['','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'],
+st:{Present:'حاضر',Late:'متأخر',Absent:'غائب',MissingCheckout:'بدون انصراف',NotCheckedIn:'لم يسجل حضور'},
+mobileNote:'الهاتف المحمول للاطلاع على السجل فقط. تسجيل الحضور والانصراف من جهاز الكمبيوتر أو اللابتوب المسجل لك.',
+okIn:'تم تسجيل الحضور الساعة',okOut:'تم تسجيل الانصراف الساعة',noData:'لا توجد سجلات',loading:'جاري التحميل…',
+e:{ID_NOT_FOUND:'كود الموظف غير موجود. راجع الكود أو تواصل مع الموارد البشرية.',ALREADY_HAS_ACCOUNT:'يوجد حساب بالفعل لهذا الكود. سجل الدخول أو اطلب من الموارد البشرية إعادة التعيين.',PASSWORD_MISMATCH:'كلمتا المرور غير متطابقتين.',WEAK_PASSWORD:'كلمة المرور 6 أحرف على الأقل ومختلفة عن الكود.',REG_EXPIRED:'انتهت مهلة التأكيد. ابدأ من جديد.',NO_PASSWORD_YET:'لا يوجد حساب بعد. اضغط «إنشاء حساب» أولاً.',DEVICE_TAKEN:'هذا الجهاز مسجل بالفعل لموظف آخر.',DEVICE_NOT_REGISTERED:'لا يوجد جهاز مسجل. اطلب تسجيل الجهاز أولاً.',DEVICE_MISMATCH:'هذا ليس جهازك المسجل.',INVALID_DEVICE:'جهاز غير صالح.',ALREADY_REGISTERED:'هذا الجهاز مسجل بالفعل.',MISSING_FIELDS:'يرجى ملء جميع الحقول.',INVALID_CREDENTIALS:'كود الموظف أو كلمة المرور غير صحيحة.',TOO_MANY_ATTEMPTS:'محاولات كثيرة. حاول لاحقاً.',ACCOUNT_DISABLED:'حسابك معطل. تواصل مع الموارد البشرية.',SESSION_EXPIRED:'انتهت الجلسة. سجل الدخول مرة أخرى.',NOT_WORKING_DAY:'اليوم ليس يوم عمل.',CODE_LOCKED:'محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.',NO_CODE_TODAY:'لم يتم إصدار كود المكتب اليوم. تواصل مع الموارد البشرية.',WRONG_CODE:'كود المكتب غير صحيح.',ALREADY_CHECKED_IN:'لقد سجلت حضورك اليوم بالفعل.',ALREADY_CHECKED_OUT:'لقد سجلت انصرافك اليوم بالفعل.',CHECKIN_REQUIRED:'يجب تسجيل الحضور أولاً.',BUSY_TRY_AGAIN:'النظام مشغول، حاول مرة أخرى.',INVALID_RANGE:'نطاق التاريخ غير صحيح.',INVALID_CODE_FORMAT:'أدخل كود المكتب المكون من 6 أرقام.',MOBILE_BLOCKED:'لا يمكن تسجيل الحضور من الهاتف المحمول.',NETWORK:'خطأ في الاتصال. حاول مرة أخرى.',SERVER_ERROR:'خطأ في الخادم. حاول مرة أخرى.'}},
+tr:{login:'Giriş',logout:'Çıkış',empCode:'Personel Kodu',password:'Şifre',name:'Personel Adı',dept:'Departman',job:'Unvan',today:'Bugün',curStatus:'Mevcut Durum',
+attendance:'Devam Kaydı',createAccount:'Hesap oluştur',backToLogin:'Girişe dön',continue:'Devam',confirmTitle:'Bu siz misiniz?',confirmText:'Bu bilgilerin size ait olduğundan emin olun.',confirm:'Onayla',cancel:'İptal',newPassword:'Şifre (en az 6 karakter)',confirmPassword:'Şifreyi tekrarla',createBtn:'Hesabı oluştur',regDone:'Hesap oluşturuldu. Şimdi giriş yapabilirsiniz.',reqDevice:'Bu cihazın kaydını iste',devOk:'Bu, kayıtlı cihazınızdır.',devPending:'Cihaz talebiniz İK onayını bekliyor.',devNone:'Hesabınıza kayıtlı cihaz yok. Ofisteki masaüstü veya dizüstü bilgisayardan kayıt isteyin.',devOther:'Bu kayıtlı cihazınız değil. Cihaz değişikliği isteyebilirsiniz; İK onaylamalıdır.',officeCode:'Günlük Ofis Kodu',checkIn:'Giriş Yap',checkOut:'Çıkış Yap',history:'Devam Geçmişi',month:'Ay',from:'Başlangıç',to:'Bitiş',filter:'Filtrele',
+sPresent:'Geldiği Gün',sAbsent:'Devamsız Gün',sLate:'Geç Kalınan Gün',sHours:'Toplam Çalışma Saati',
+cols:['Tarih','Gün','Giriş','Çıkış','Saat','Gecikme (dk)','Erken Çıkış (dk)','Durum'],
+days:['','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],
+st:{Present:'Geldi',Late:'Geç',Absent:'Gelmedi',MissingCheckout:'Çıkış yok',NotCheckedIn:'Giriş yapılmadı'},
+mobileNote:'Mobil cihazlardan yalnızca geçmiş görüntülenir. Giriş ve çıkış, kayıtlı masaüstü veya dizüstü bilgisayarınızdan yapılmalıdır.',
+okIn:'Giriş kaydedildi:',okOut:'Çıkış kaydedildi:',noData:'Kayıt yok',loading:'Yükleniyor…',
+e:{ID_NOT_FOUND:'Bu personel kodu bulunamadı. Kontrol edin veya İK ile iletişime geçin.',ALREADY_HAS_ACCOUNT:'Bu kod için hesap zaten var. Giriş yapın veya İK’dan sıfırlama isteyin.',PASSWORD_MISMATCH:'İki şifre eşleşmiyor.',WEAK_PASSWORD:'Şifre en az 6 karakter olmalı ve kodunuzdan farklı olmalı.',REG_EXPIRED:'Onay süresi doldu. Baştan başlayın.',NO_PASSWORD_YET:'Henüz hesap yok. Önce “Hesap oluştur”u kullanın.',DEVICE_TAKEN:'Bu cihaz zaten başka bir personele kayıtlı.',DEVICE_NOT_REGISTERED:'Kayıtlı cihaz yok. Önce cihaz kaydı isteyin.',DEVICE_MISMATCH:'Bu kayıtlı cihazınız değil.',INVALID_DEVICE:'Geçersiz cihaz.',ALREADY_REGISTERED:'Bu cihaz zaten kayıtlı.',MISSING_FIELDS:'Lütfen tüm alanları doldurun.',INVALID_CREDENTIALS:'Personel kodu veya şifre hatalı.',TOO_MANY_ATTEMPTS:'Çok fazla deneme. Daha sonra tekrar deneyin.',ACCOUNT_DISABLED:'Hesabınız devre dışı. İK ile iletişime geçin.',SESSION_EXPIRED:'Oturum süresi doldu. Tekrar giriş yapın.',NOT_WORKING_DAY:'Bugün iş günü değil.',CODE_LOCKED:'Çok fazla hatalı kod. 15 dakika sonra deneyin.',NO_CODE_TODAY:'Bugün için ofis kodu oluşturulmadı. İK ile iletişime geçin.',WRONG_CODE:'Ofis kodu hatalı.',ALREADY_CHECKED_IN:'Bugün zaten giriş yaptınız.',ALREADY_CHECKED_OUT:'Bugün zaten çıkış yaptınız.',CHECKIN_REQUIRED:'Önce giriş yapmalısınız.',BUSY_TRY_AGAIN:'Sistem meşgul, tekrar deneyin.',INVALID_RANGE:'Geçersiz tarih aralığı.',INVALID_CODE_FORMAT:'6 haneli ofis kodunu girin.',MOBILE_BLOCKED:'Mobil cihazdan devam kaydı yapılamaz.',NETWORK:'Bağlantı hatası. Tekrar deneyin.',SERVER_ERROR:'Sunucu hatası. Tekrar deneyin.'}}
+};
+
+/* ===== State & helpers ===== */
+const $ = id => document.getElementById(id);
+let lang = localStorage.getItem('rr_lang') || 'en';          // default English
+let token = sessionStorage.getItem('rr_token') || '';
+let emp = JSON.parse(sessionStorage.getItem('rr_emp') || 'null');
+let today = '', lastStatus = 'NotCheckedIn', lastRows = null;
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+// Device token: random UUID kept in this browser. It only counts once HR approves it; the server stores just its hash.
+const deviceId = localStorage.getItem('rr_dev') || (()=>{const v=crypto.randomUUID();localStorage.setItem('rr_dev',v);return v})();
+const T = () => I18N[lang];
+const errText = c => T().e[c] || T().e.SERVER_ERROR;
+
+function show(el, cls, txt){ el.className = 'msg ' + cls; el.textContent = txt; }
+function clear(el){ el.className = 'msg'; el.textContent = ''; }
+
+async function api(body){
+  try{
+    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({...body, token, deviceId, platform: isMobile ? 'mobile' : 'desktop'})});
+    return await r.json();
+  }catch(e){ return {ok:false, error:'NETWORK'}; }
+}
+
+/* ===== Language ===== */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('lang').value = lang;
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = T()[el.dataset.i]);
+  $('thead').innerHTML = T().cols.map(c => `<th>${c}</th>`).join('');
+  if(emp){ $('iStatus').textContent = T().st[lastStatus] || lastStatus; renderDevice(); }
+  if(lastRows) renderRows(lastRows);
+}
+$('lang').onchange = e => { lang = e.target.value; localStorage.setItem('rr_lang', lang); applyLang(); };
+
+/* ===== Auth ===== */
+$('loginBtn').onclick = async () => {
+  clear($('loginMsg'));
+  const r = await api({action:'login', employeeCode:$('u').value, password:$('p').value});
+  if(!r.ok) return show($('loginMsg'), 'err', errText(r.error));
+  token = r.token; emp = r.employee; today = r.today;
+  sessionStorage.setItem('rr_token', token); sessionStorage.setItem('rr_emp', JSON.stringify(emp));
+  $('p').value = ''; enter();
+};
+async function logout(){ await api({action:'logout'}); sessionStorage.clear(); token=''; emp=null; location.reload(); }
+$('logoutBtn').onclick = logout;
+function sessionExpired(){ sessionStorage.clear(); token=''; emp=null; $('portal').classList.add('hide'); $('logoutBtn').classList.add('hide'); $('loginView').classList.remove('hide'); show($('loginMsg'),'err',T().e.SESSION_EXPIRED); }
+
+/* ===== Portal ===== */
+async function enter(){
+  $('loginView').classList.add('hide'); $('portal').classList.remove('hide'); $('logoutBtn').classList.remove('hide');
+  $('iCode').textContent = emp.code; $('iName').textContent = emp.name; $('iDept').textContent = emp.department; $('iJob').textContent = emp.jobTitle;
+  if(isMobile){ $('mobileNote').style.display='block'; $('mobileNote').className='msg warn'; $('inBtn').disabled = $('outBtn').disabled = true; }
+  else $('mobileNote').style.display='none';
+  await refreshStatus();
+  const now = today || new Date().toISOString().slice(0,10);
+  $('fMonth').value = now.slice(0,7);
+  loadHistory();
+}
+async function refreshStatus(){
+  const r = await api({action:'todayStatus'});
+  if(!r.ok) return r.error==='SESSION_EXPIRED' ? sessionExpired() : null;
+  today = r.date; $('iDate').textContent = r.date;
+  lastStatus = r.status; $('iStatus').textContent = T().st[r.status] || r.status;
+  lastDev = r; renderDevice();
+  if(!isMobile){ const okDev = !!r.deviceMatch; $('inBtn').disabled = !okDev || !r.workingDay || !!r.checkIn; $('outBtn').disabled = !okDev || !r.workingDay || !r.checkIn || !!r.checkOut; }
+}
+async function doAtt(type){
+  clear($('attMsg'));
+  if(isMobile) return show($('attMsg'),'err',T().e.MOBILE_BLOCKED);       // UI hint only; server enforces in Stage 5
+  const r = await api({action:'attendance', type});
+  if(!r.ok){ if(r.error==='SESSION_EXPIRED') return sessionExpired(); return show($('attMsg'),'err',errText(r.error)); }
+  show($('attMsg'),'ok',`${type==='checkin'?T().okIn:T().okOut} ${r.time} – ${T().st[r.status]||r.status}`);
+  await refreshStatus(); loadHistory();
+}
+/* ===== Create account ===== */
+let regTok = '', regEmp = null;
+function regReset(){ $('regStep1').classList.remove('hide'); $('regStep2').classList.add('hide'); $('rId').value = $('rPw').value = $('rPw2').value = ''; clear($('regMsg')); regTok = ''; regEmp = null; }
+$('toReg').onclick = () => { regReset(); $('loginView').classList.add('hide'); $('regView').classList.remove('hide'); };
+$('toLogin').onclick = () => { $('regView').classList.add('hide'); $('loginView').classList.remove('hide'); };
+$('rNext').onclick = async () => {
+  clear($('regMsg'));
+  const r = await api({action:'registerLookup', employeeCode:$('rId').value});
+  if(!r.ok) return show($('regMsg'),'err',errText(r.error));
+  regTok = r.regToken; regEmp = r.employee;
+  $('cfCode').textContent = regEmp.code; $('cfName').textContent = regEmp.name; $('cfDept').textContent = regEmp.department; $('cfJob').textContent = regEmp.jobTitle;
+  $('dlgReg').showModal();
+};
+$('cfNo').onclick = () => $('dlgReg').close();
+$('cfYes').onclick = () => {
+  $('dlgReg').close(); $('rCode').textContent = regEmp.code; $('rName').textContent = regEmp.name;
+  $('regStep1').classList.add('hide'); $('regStep2').classList.remove('hide');
+};
+$('rCreate').onclick = async () => {
+  clear($('regMsg'));
+  const r = await api({action:'registerComplete', regToken:regTok, password:$('rPw').value, confirm:$('rPw2').value});
+  if(!r.ok){ if(r.error==='REG_EXPIRED') regReset(); return show($('regMsg'),'err',errText(r.error)); }
+  const id = regEmp.code; regReset(); $('regView').classList.add('hide'); $('loginView').classList.remove('hide');
+  $('u').value = id; show($('loginMsg'),'ok',T().regDone);
+};
+
+let lastDev = null;
+function renderDevice(){
+  const r = lastDev; if(!r || isMobile){ $('devBtn').classList.add('hide'); return; }
+  if(r.deviceMatch){ show($('devMsg'),'ok',T().devOk); $('devBtn').classList.add('hide'); }
+  else if(r.devicePending){ show($('devMsg'),'warn',T().devPending); $('devBtn').classList.add('hide'); }
+  else { show($('devMsg'),'warn', r.device==='Registered' ? T().devOther : T().devNone); $('devBtn').classList.remove('hide'); }
+}
+$('devBtn').onclick = async () => {
+  const label = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') + ' | ' + navigator.userAgent.slice(0,90);
+  const r = await api({action:'deviceRequest', label});
+  if(!r.ok){ if(r.error==='SESSION_EXPIRED') return sessionExpired(); return show($('devMsg'),'err',errText(r.error)); }
+  await refreshStatus();
+};
+$('inBtn').onclick = () => doAtt('checkin');
+$('outBtn').onclick = () => doAtt('checkout');
+
+/* ===== History ===== */
+function range(){
+  if($('fFrom').value && $('fTo').value) return {from:$('fFrom').value, to:$('fTo').value};
+  const m = $('fMonth').value || today.slice(0,7); const [y,mo] = m.split('-').map(Number);
+  const last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  return {from:`${m}-01`, to:`${m}-${String(last).padStart(2,'0')}`};
+}
+async function loadHistory(){
+  clear($('hMsg'));
+  const r = await api({action:'history', ...range()});
+  if(!r.ok){ if(r.error==='SESSION_EXPIRED') return sessionExpired(); return show($('hMsg'),'err',errText(r.error)); }
+  $('sP').textContent=r.summary.present; $('sA').textContent=r.summary.absent; $('sL').textContent=r.summary.late; $('sH').textContent=r.summary.hours;
+  lastRows = r.rows; renderRows(r.rows);
+}
+function renderRows(rows){
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $('tbody').innerHTML = rows.length ? rows.map(x => `<tr><td>${esc(x.date)}</td><td>${T().days[x.dow]||''}</td><td>${esc(x.checkIn||'–')}</td><td>${esc(x.checkOut||'–')}</td><td>${x.hours??'–'}</td><td>${x.lateMin??'–'}</td><td>${x.earlyMin??'–'}</td><td><span class="tag ${esc(x.status)}">${T().st[x.status]||esc(x.status)}</span></td></tr>`).join('')
+    : `<tr><td colspan="8" style="text-align:center;color:var(--tx2)">${T().noData}</td></tr>`;
+}
+$('fBtn').onclick = loadHistory;
+$('fMonth').onchange = () => { $('fFrom').value = $('fTo').value = ''; loadHistory(); };
+
+/* ===== Init ===== */
+applyLang();
+if(token && emp) enter();
+</script>
+</body>
+</html>
